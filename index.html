@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aerovale: Força-Tarefa Resíduo Zero</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .card-enter { animation: slideIn 0.4s ease-out forwards; }
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        
+        /* Cores das Classes */
+        .class-I { background-color: #ef4444; color: white; } /* Vermelho */
+        .class-IIA { background-color: #f59e0b; color: white; } /* Laranja/Amarelo */
+        .class-IIB { background-color: #10b981; color: white; } /* Verde */
+        .class-error { background-color: #94a3b8; color: white; } /* Cinza */
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- TELA INICIAL -->
+    <div id="start-screen" class="text-center max-w-2xl w-full">
+        <div class="mb-8">
+            <i class="fas fa-industry text-6xl text-blue-400 mb-4"></i>
+            <h1 class="text-5xl font-black tracking-tighter mb-2 text-white">Aerovale <span class="text-blue-400">Resíduo Zero</span></h1>
+            <p class="text-slate-400 text-lg">Força-Tarefa (Unidade Jacareí): Classifique os resíduos da linha de produção eletrônica e mecânica.</p>
+        </div>
+        
+        <div class="bg-slate-800 p-6 rounded-2xl shadow-2xl border border-slate-700 mb-8 text-left">
+            <h3 class="text-xl font-bold mb-4 text-white flex items-center gap-2">
+                <i class="fas fa-book-open text-blue-400"></i> Guia de Segregação:
+            </h3>
+            <ul class="space-y-3 text-slate-300">
+                <li class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center text-white font-bold text-xs">I</span>
+                    <span><strong>Classe I (Perigoso):</strong> Pimenta 🌶️ (Tóxico/Inflamável)</span>
+                </li>
+                <li class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white font-bold text-xs">IIA</span>
+                    <span><strong>Classe IIA (Não Inerte):</strong> Pão 🍞 (Orgânico/Estraga)</span>
+                </li>
+                <li class="flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-white font-bold text-xs">IIB</span>
+                    <span><strong>Classe IIB (Inerte):</strong> Pedra 🪨 (Estável/Não reage)</span>
+                </li>
+            </ul>
+        </div>
+
+        <button onclick="startGame()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-4 px-10 rounded-full text-xl transition-all transform hover:scale-105 shadow-lg shadow-blue-900/50">
+            INICIAR FORÇA-TAREFA
+        </button>
+    </div>
+
+    <!-- TELA DO JOGO -->
+    <div id="game-screen" class="hidden w-full max-w-md">
+        <!-- Progress Bar -->
+        <div class="flex justify-between text-xs text-slate-400 mb-2 uppercase font-bold tracking-wider">
+            <span id="progress-text">Item 1 de 20</span>
+            <span>Pontos: <span id="score-display" class="text-white">0</span></span>
+        </div>
+        <div class="w-full bg-slate-800 h-2 rounded-full mb-6 overflow-hidden">
+            <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-300" style="width: 5%"></div>
+        </div>
+
+        <!-- Card do Item -->
+        <div id="item-card" class="bg-white rounded-3xl shadow-2xl overflow-hidden relative card-enter">
+            <!-- Imagem -->
+            <div class="h-48 w-full bg-slate-200 relative overflow-hidden group">
+                <img id="item-image" src="" alt="Resíduo" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute bottom-4 left-4">
+                    <span class="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded uppercase tracking-wide">Item da Linha de Produção</span>
+                    <h2 id="item-name" class="text-2xl font-black text-white mt-1 leading-tight drop-shadow-md">Nome do Item</h2>
+                </div>
+            </div>
+
+            <!-- Área de Feedback (Inicialmente Oculta) -->
+            <div id="feedback-area" class="hidden p-6 text-center bg-slate-50 border-b border-slate-100">
+                <div id="feedback-icon" class="text-4xl mb-2"></div>
+                <h3 id="feedback-title" class="text-xl font-bold mb-1"></h3>
+                <p id="feedback-analogy" class="text-slate-600 text-sm italic bg-white p-3 rounded-lg border border-slate-200 shadow-sm"></p>
+                <button onclick="nextItem()" class="mt-4 bg-slate-800 text-white px-6 py-2 rounded-full font-bold hover:bg-slate-700 w-full">
+                    Próximo Item <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+
+            <!-- Botões de Decisão -->
+            <div id="buttons-area" class="p-4 grid grid-cols-1 gap-3">
+                <button onclick="checkAnswer('I')" class="flex items-center p-4 rounded-xl border-2 border-slate-100 hover:border-red-500 hover:bg-red-50 transition-all group text-left">
+                    <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold mr-4 group-hover:bg-red-500 group-hover:text-white transition-colors">I</div>
+                    <div>
+                        <div class="font-bold text-slate-800">Classe I</div>
+                        <div class="text-xs text-slate-500">Perigoso / Tóxico</div>
+                    </div>
+                </button>
+
+                <button onclick="checkAnswer('IIA')" class="flex items-center p-4 rounded-xl border-2 border-slate-100 hover:border-amber-500 hover:bg-amber-50 transition-all group text-left">
+                    <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center font-bold mr-4 group-hover:bg-amber-500 group-hover:text-white transition-colors">IIA</div>
+                    <div>
+                        <div class="font-bold text-slate-800">Classe IIA</div>
+                        <div class="text-xs text-slate-500">Não Inerte / Orgânico</div>
+                    </div>
+                </button>
+
+                <button onclick="checkAnswer('IIB')" class="flex items-center p-4 rounded-xl border-2 border-slate-100 hover:border-emerald-500 hover:bg-emerald-50 transition-all group text-left">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold mr-4 group-hover:bg-emerald-500 group-hover:text-white transition-colors">IIB</div>
+                    <div>
+                        <div class="font-bold text-slate-800">Classe IIB</div>
+                        <div class="text-xs text-slate-500">Inerte / Estável</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA FINAL -->
+    <div id="end-screen" class="hidden max-w-4xl w-full text-center">
+        <h2 class="text-3xl font-bold mb-2">Relatório do Sistema PGRS</h2>
+        <p class="text-slate-400 mb-8">Confira o resultado visual da segregação da Força-Tarefa.</p>
+
+        <div class="bg-slate-800 p-6 rounded-2xl border border-slate-700 mb-8">
+            <div class="flex justify-around items-center mb-8">
+                <div>
+                    <div class="text-4xl font-bold text-white" id="final-score">0</div>
+                    <div class="text-xs text-slate-400 uppercase">Pontos</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-emerald-400" id="final-rank">Auxiliar</div>
+                    <div class="text-xs text-slate-400 uppercase">Cargo Conquistado</div>
+                </div>
+            </div>
+
+            <!-- O Grid Colorido (Mosaico) -->
+            <h3 class="text-left text-sm font-bold text-slate-400 mb-4 uppercase tracking-wider">Mosaico de Conformidade</h3>
+            <div id="result-grid" class="grid grid-cols-4 md:grid-cols-5 gap-2">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+
+        <button onclick="location.reload()" class="bg-white text-slate-900 font-bold py-3 px-8 rounded-full hover:bg-slate-200 transition-colors">
+            Nova Auditoria
+        </button>
+    </div>
+
+    <script>
+        // --- DADOS DO JOGO ---
+        // Class I = Perigoso, IIA = Não Inerte, IIB = Inerte
+        // Imagens do Unsplash source baseadas em keywords
+        const items = [
+            { id: 1, name: "Óleo Solúvel (Usinagem)", type: "I", analogy: "🌶️ Pimenta: Contamina a água!", keywords: "machining oil, cnc lathe" },
+            { id: 2, name: "Placa Eletrônica com Solda", type: "I", analogy: "🌶️ Pimenta: Contém chumbo e metais.", keywords: "circuit board, soldering" },
+            { id: 3, name: "Embalagem de Solvente", type: "I", analogy: "🌶️ Pimenta: Química tóxica e inflamável.", keywords: "chemical drum, industrial solvent" },
+            { id: 4, name: "Estopa com Óleo de Corte", type: "I", analogy: "🌶️ Pimenta: Risco de incêndio (Inflamável).", keywords: "dirty rag, greasy mechanic" },
+            { id: 5, name: "Bateria de Lítio (Equipamento)", type: "I", analogy: "🌶️ Pimenta: Risco de explosão e vazamento.", keywords: "lithium battery, swollen battery" },
+            { id: 6, name: "Lata de Spray Lubrificante", type: "I", analogy: "🌶️ Pimenta: Aerossol altamente inflamável.", keywords: "lubricant spray, wd40" },
+            { id: 7, name: "EPI (Luvas) com Graxa", type: "I", analogy: "🌶️ Pimenta: Material contaminado por químico.", keywords: "dirty safety gloves, grease" },
+            { id: 8, name: "Plástico de Proteção (Bolha)", type: "IIA", analogy: "🍞 Pão: Material reciclável, não inerte.", keywords: "bubble wrap, packaging plastic" },
+            { id: 9, name: "Caixa de Papelão (Peças)", type: "IIA", analogy: "🍞 Pão: Pode molhar e estragar (Orgânico).", keywords: "cardboard box, factory warehouse" },
+            { id: 10, name: "Palete de Madeira", type: "IIA", analogy: "🍞 Pão: Madeira decompõe com o tempo.", keywords: "wooden pallet, logistics" },
+            { id: 11, name: "Restos do Refeitório", type: "IIA", analogy: "🍞 Pão: Estraga, cheira mal e atrai pragas.", keywords: "food waste, cafeteria leftovers" },
+            { id: 12, name: "Varredura do Galpão", type: "IIA", analogy: "🍞 Pão: Sujeira comum do chão de fábrica.", keywords: "factory floor sweeping, dustpan" },
+            { id: 13, name: "Copo Plástico da Sala de Controle", type: "IIA", analogy: "🍞 Pão: Contém resto de café/açúcar.", keywords: "plastic coffee cup, trash" },
+            { id: 14, name: "Fitas Adesivas Usadas", type: "IIA", analogy: "🍞 Pão: Plástico e cola (Não inerte).", keywords: "packing tape waste, sticky tape" },
+            { id: 15, name: "Sobras de Estamparia (Aço)", type: "IIB", analogy: "🪨 Pedra: Metal limpo, não reage com a chuva.", keywords: "steel stamping scrap, metal sheet" },
+            { id: 16, name: "Cavacos de Alumínio (CNC)", type: "IIB", analogy: "🪨 Pedra: Metal estável, não enferruja fácil.", keywords: "aluminum shavings, cnc turning" },
+            { id: 17, name: "Sucata de Fios de Cobre limpos", type: "IIB", analogy: "🪨 Pedra: Metal puro, 100% inerte.", keywords: "copper wire scrap, electrical waste" },
+            { id: 18, name: "Cacos de Vidro da Portaria", type: "IIB", analogy: "🪨 Pedra: Mineral que não estraga nunca.", keywords: "broken window glass, shards" },
+            { id: 19, name: "Parafusos e Porcas Enferrujados", type: "IIB", analogy: "🪨 Pedra: Metal, mesmo oxidado não contamina a água.", keywords: "rusty nuts and bolts" },
+            { id: 20, name: "Entulho (Reforma da Linha)", type: "IIB", analogy: "🪨 Pedra: Concreto e tijolo são inertes.", keywords: "construction rubble, concrete" }
+        ];
+
+        // --- ESTADO DO JOGO ---
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = []; // Para guardar o resultado final
+
+        // --- FUNÇÕES ---
+
+        // Função para embaralhar o array (Algoritmo Fisher-Yates)
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            // Embaralha os itens antes de começar
+            shuffleArray(items);
+            
+            loadItem();
+        }
+
+        function loadItem() {
+            const item = items[currentIndex];
+            
+            // Atualiza Textos
+            document.getElementById('item-name').innerText = item.name;
+            document.getElementById('progress-text').innerText = `Item ${currentIndex + 1} de ${items.length}`;
+            document.getElementById('score-display').innerText = score;
+            
+            // Atualiza Barra de Progresso
+            const pct = ((currentIndex) / items.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            // Atualiza Imagem (Usando Unsplash Source)
+            // Cache buster simples para garantir imagens diferentes se recarregar
+            document.getElementById('item-image').src = `https://source.unsplash.com/600x400/?${item.keywords}`;
+
+            // Reseta UI do Card
+            document.getElementById('buttons-area').classList.remove('hidden');
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('item-card').className = "bg-white rounded-3xl shadow-2xl overflow-hidden relative card-enter"; // Reset classes
+        }
+
+        function checkAnswer(selectedType) {
+            const item = items[currentIndex];
+            const card = document.getElementById('item-card');
+            const feedbackArea = document.getElementById('feedback-area');
+            const buttonsArea = document.getElementById('buttons-area');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackAnalogy = document.getElementById('feedback-analogy');
+
+            const isCorrect = selectedType === item.type;
+            
+            // Registra resposta para o relatório final
+            userAnswers.push({
+                id: item.id,
+                correct: isCorrect,
+                type: item.type // Guarda o tipo correto para colorir no final
+            });
+
+            buttonsArea.classList.add('hidden');
+            feedbackArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                score += 10;
+                // Cores de Sucesso
+                if(item.type === 'I') card.classList.add('bg-red-100');
+                if(item.type === 'IIA') card.classList.add('bg-amber-100');
+                if(item.type === 'IIB') card.classList.add('bg-emerald-100');
+
+                feedbackTitle.innerHTML = `<span class="text-emerald-600">Correto!</span>`;
+                feedbackIcon.innerHTML = "✅";
+                feedbackAnalogy.innerText = item.analogy;
+                
+                // Play Sound (Opcional - Simulado visualmente)
+            } else {
+                card.classList.add('shake'); // Treme a tela
+                feedbackTitle.innerHTML = `<span class="text-red-500">Incorreto...</span>`;
+                feedbackIcon.innerHTML = "❌";
+                feedbackAnalogy.innerText = `Atenção! ${item.analogy}`;
+                // Fundo Cinza de Erro
+                card.classList.add('bg-slate-200');
+            }
+        }
+
+        function nextItem() {
+            currentIndex++;
+            if (currentIndex < items.length) {
+                loadItem();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            
+            // Score Final
+            document.getElementById('final-score').innerText = score;
+            
+            // Rank
+            let rank = "Auxiliar em Treinamento";
+            let color = "text-slate-400";
+            if(score > 80) { rank = "Operador de Máquina"; color = "text-amber-400"; }
+            if(score > 140) { rank = "Inspetor de Qualidade"; color = "text-blue-400"; }
+            if(score === 200) { rank = "Gerente de Fábrica"; color = "text-emerald-400"; }
+            
+            const rankEl = document.getElementById('final-rank');
+            rankEl.innerText = rank;
+            rankEl.className = `text-2xl font-bold ${color}`;
+
+            // Gerar Grid (Mosaico)
+            const grid = document.getElementById('result-grid');
+            grid.innerHTML = "";
+            
+            userAnswers.forEach((ans, idx) => {
+                const cell = document.createElement('div');
+                cell.className = "h-12 rounded flex items-center justify-center font-bold text-xs text-white shadow-sm relative group cursor-help";
+                
+                // Tooltip (Nome do item ao passar o mouse)
+                cell.title = items[idx].name;
+
+                if (!ans.correct) {
+                    // Erro = Cinza
+                    cell.classList.add('bg-slate-500');
+                    cell.innerText = "X";
+                } else {
+                    // Acerto = Cor da Classe
+                    if (ans.type === 'I') cell.classList.add('bg-red-500');
+                    if (ans.type === 'IIA') cell.classList.add('bg-amber-500');
+                    if (ans.type === 'IIB') cell.classList.add('bg-emerald-500');
+                    cell.innerText = items[idx].name.substring(0, 3) + "..";
+                }
+                grid.appendChild(cell);
+            });
+        }
+    </script>
+</body>
+</html>
